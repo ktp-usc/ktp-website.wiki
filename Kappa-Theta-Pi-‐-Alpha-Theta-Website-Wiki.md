@@ -1,5 +1,3 @@
-# Kappa Theta Pi - Alpha Theta Website Wiki
-
 This Wiki is primarily meant for internal documentation purposes, so that the next Product Manager can read through this document and pick off where the last Product Manager left off.
 
 **If you're another Kappa Theta Pi chapter looking to implement an application portal/online voting system, please contact us via soktp@mailbox.sc.edu!** We'd be happy to set up a quick call and provide you with more resources than this Wiki.
