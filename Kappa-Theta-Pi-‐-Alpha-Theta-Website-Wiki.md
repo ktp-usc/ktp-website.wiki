@@ -28,9 +28,11 @@ At the conclusion of recruitment, we sent out a Google Form soliciting feedback 
 
 The biggest issue on the Brother/Exec side was the voting system: "it needs reworking, as it was described as "rocky," and respondents frequently had to reload the page to vote, causing some to miss voting for the next person."
 
-The biggest concern was with attendance submission issues. Essentially, once a user creates an application, an exec can add event attendance records to it, even after they submit. The concern was that the user wouldn't want to submit early (before the last event), because they would think that we couldn't modify event attendance after submission (which was not the case):
+Overall, another large concern that applicants had was with attendance submission issues. Essentially, once a user creates an application, an exec can add event attendance records to it, even after they submit. The concern was that the user wouldn't want to submit early (before the last event), because they would think that we couldn't modify event attendance after submission (which was not the case):
 
 <img width="778" height="406" alt="Screenshot 2026-02-19 at 4 43 30 PM" src="https://github.com/user-attachments/assets/27019929-12ff-4bd7-b563-8c97e6ec8548" />
+
+Note that 1 = Disagree, 5 = Agree on this form.
 
 ## For the Next Sprint
 
