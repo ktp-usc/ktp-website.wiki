@@ -95,6 +95,8 @@ Along with below, the following ****needs**** to be changed for the upcoming Fal
 
 * __Calendar of Events, RSVP:__ Could be worth doing this for Pledges, Brothers. Takes the burden off GroupMe/Discord. And hopefully there's some way to add these events to your personal Google/Apple calendar once you RSVP.
 
+* __Link via Stripe to Pay Dues:__ Another option for brothers/pledges to click on that would route them to Stripe or Bankingcrowded. Maybe there's some notification system implemented where, if the portal sees that you haven't clicked on the link, it'll send you an email saying to pay dues?
+
 * __Misc - Look at KTP Indiana Portal:__ They have a lot of random features, some of which we might need, but it's worth checking them out and seeing what they're doing. 
 
   * Website: [Indiana Website Documentation](https://www.ktpiu.com/docs) and go to "Website Technology Stack"
