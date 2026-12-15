@@ -2,108 +2,115 @@ This Wiki is primarily meant for internal documentation purposes, so that the ne
 
 **If you're another Kappa Theta Pi chapter looking to implement an application portal/online voting system, please contact us via soktp@mailbox.sc.edu!** We'd be happy to set up a quick call and provide you with more resources than this Wiki.
 
+*Last updated: December 2026 (after Fall 2026 Recruitment). The previous version, written after Spring 2026 Recruitment, is in this page's history.*
+
 ## Overall Structure
 
-This website consists of two main components: the main page (with "Members", "Rush", and "Our Work"), and the Member Portal, with the following pages: home page, settings page; for applicants, the application; for actives/brothers, casting votes page, rushee endorsement page; for leadership, admin application viewer pages, creating voting sessions page, casting votes page, and modify chapter roster page.
+The website has two main parts:
+
+* **Public site** (`app/(site)`): landing page, Members, Rush, Our Work (`/clients`), Donate, and Calendar (`/calendar`, members only).
+* **Member Portal** (`app/portal`): what you see depends on your account type (`APPLICANT`, `PNM`, `BROTHER`, `CHAIR`, `LEADERSHIP`, `ALUMNI`).
+  * **Applicants:** home page, application(s), bid letter, settings.
+  * **Pledges:** pledge home page, pledge points (check in to events with a code).
+  * **Actives:** active points, voting, rushee endorsements, Career Center (company reviews and resources), calendar.
+  * **Exec/Leadership:** application viewer, events (create events, view attendance), point requirements, member progress, voting sessions, modify roster, and setting the current semester (on the Leadership page).
+
+Which account types can open which portal pages is decided in `lib/auth/portalPaths.ts`, `lib/auth/roles.ts` and `proxy.ts`. API routes check permissions themselves with the helpers in `lib/auth/guards.ts`.
 
 ## Backend Implementation
 
-We used a Neon database to store our data, which includes user, application, and voting information. See prisma.schema file for more information.
+* **Stack:** Next.js 16 (App Router), React 19, Tailwind, shadcn/ui components (`components/ui`), TanStack Query for data fetching.
+* **Database:** Neon (Postgres) through Prisma 7. The schema is in `prisma/schema.prisma`. It stores accounts, applications, comments, events, attendance, point requirements, votes, career reviews and the current semester.
+* **Auth:** Neon Auth (`lib/auth`).
+* **File storage:** Vercel Blob, for headshots and resumes.
+* **Neon branches:** a GitHub Action (`.github/workflows/neon-track-branch.yml`) creates a Neon database branch for every Git branch and deletes it when the branch is deleted.
+* **Migrations:** never edit a migration that has already been committed. Change `schema.prisma` and create a new migration instead.
 
 For our API routing best practices, please refer to the following document: [Neon Standard KTP Website](https://docs.google.com/document/d/1oYeqAo4Gk4EOuQzgJ3KVOhxUPXj58uGe1F98iO7moRk/edit?usp=sharing)
 
 If you don't have access, please contact the current Director of Technical Development or Infrastructure Chair.
 
-## Results of the W25 Feedback Survey
+### Running it locally
 
-The last sprint was dedicated to fleshing out the main home pages, building the beginnings of the Member Portal from scratch, and setting up user and authentication workflows from scratch. We used these features to run Beta Class Spring 2026 Recruitment with relative success (70 user accounts created).
+```
+npm install        # also runs prisma generate
+npm run dev
+npm run lint
+```
 
-At the conclusion of recruitment, we sent out a Google Form soliciting feedback from applicants who had accepted their bids (we didn't make an attempt to reach out to rushees who created an account but didn't apply, or applicants who were rejected). We also gave current Actives the opportunity to submit their feedback as well.
+There is no automated test suite yet. You'll need a `.env` with `DATABASE_URL`, `NEXT_PUBLIC_NEON_AUTH_URL`, `NEXT_NEON_AUTH_URL`, `BLOB_READ_WRITE_TOKEN`, `VOTE_SALT`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_ENABLE_PUBLIC_SIGN_UP`. Ask the Director of Technical Development or Infrastructure Chair for the values. Never commit them.
 
-* ****Ease of Use and Visual Appeal:**** The portal is generally considered very easy to use, visually appealing, well-designed, and useful.
-* ****Application Submission/Saving Issues:**** A common issue was that the application did not consistently save, particularly the essay portion, requiring users to retype content.
-* ****Profile Navigation/Access:**** Finding one's own profile was initially confusing due to the lack of a description, and there is no direct link back to the home page once on the profile screen.
-* ****Technical Improvements:**** Suggestions include fixing the dark mode state on refresh, adding an auto-save feature, and making the PDF of the bid accessible after viewing.
-* ****Application Submission Clarification:**** One user suggested reiterating that submitting the application early will not affect attendance updates.
+## Every Recruitment Cycle Checklist
 
-The biggest issue on the Brother/Exec side was the voting system: "it needs reworking, as it was described as "rocky," and respondents frequently had to reload the page to vote, causing some to miss voting for the next person."
+Do these before each rush cycle opens:
 
-Overall, another large concern that applicants had was with attendance submission issues. Essentially, once a user creates an application, an exec can add event attendance records to it, even after they submit. The concern was that the user wouldn't want to submit early (before the last event), because they would think that we couldn't modify event attendance after submission (which was not the case):
+* **Set the current semester** on the portal's Leadership page (for example `SPRING 2027`). New applications are tagged with this semester, and the exec application viewer only shows applications from the current semester. If no semester is set, new applications get tagged `ERROR`.
+* **Update `/rush`** (`app/(site)/rush/page.tsx`): the semester name, the event schedule (dates, times, locations) and the Google Calendar dates in the subtitle.
+* **Update the application deadline link.** The "This application is due..." Google Calendar link is hardcoded in `app/portal/(content)/application/[id]/page.tsx`.
+* **Update the bid letter** at `public/bid-letter.pdf`.
+* **Check the application limit.** `MAX_APPLICATIONS_PER_USER` in `lib/applications.ts` is currently **3**, but the Constitution says rushees may rush KTP at most **twice**. Confirm which is right before the next cycle.
+* **Add new photos** to the landing page and `/rush`.
+* **Pledge coffee chats:** `npm run create-coffee-chats` creates one coffee chat event per brother/chair/leadership account. It only previews by default. See the comment at the top of `scripts/create-coffee-chat-events.ts` for options, including `--apply` to write to the database.
 
-<img width="778" height="406" alt="Screenshot 2026-02-19 at 4 43 30 PM" src="https://github.com/user-attachments/assets/27019929-12ff-4bd7-b563-8c97e6ec8548" />
+## Done Since Spring 2026
 
-Note that 1 = Disagree, 5 = Agree on this form.
+For context, these items from the previous version of this Wiki have been finished:
 
-## For the Next Sprint
+* Applications are tagged by semester, and old applications no longer show in the exec viewer.
+* Applicants who were denied can apply again, up to the application limit.
+* An application is created automatically when an account is created.
+* When an application is first submitted, its major, minor, resume, headshot and phone number are copied to the account. Grad year and classification are not copied, and edits made after the first submit don't reach the account.
+* `/members` is generated from brother accounts instead of being hardcoded.
+* Pledges have their own account status and portal pages.
+* Pledge and active points tracker, with events and check-in codes managed by exec.
+* Calendar page (Google Calendar embed with a subscribe link).
+* The exec voting page now refreshes automatically, and results update automatically.
+* Unused duplicate header and footer components were deleted.
 
-Along with below, the following ****needs**** to be changed for the upcoming Fall 2026 Recruitment Cycle:
+## Known Bugs and Open Fixes
 
-* Removing the poker/chips assets and casino-style calendar bullet points on /rush and replacing them with the current theme
-* Adding the new dates/times/locations to /rush
-* Changing the Google Calendar dates/times on the subtitle of /rush
-* Changing the Google Calendar date/time for the application deadline for when the user clicks the date/time on the box with the clock line art on their application saying "This application is due..."
-* Adding more photos of us to the landing page, /rush, etc. of things like Beach Day, Formal, Spring 2026 Symposium, etc.
-* Creating a new application (see "Multiple Applications" fix below)
+* **Voting:** the exec side refreshes automatically, but the brother voting page (`/portal/voting`) only refreshes when you come back to the tab, so brothers can still see a stale question. Cutoffs and a final list of bids/waitlist are still not built.
+* **Status updates are visible immediately:** when exec changes an application status, the applicant sees it right away (even at 2 AM). It could be "delayed" until the status email goes out in the morning.
+* **No autosave on applications:** the Spring 2026 survey's most common complaint was losing essay text. There is still no autosave.
+* **Dark mode resets on refresh:** `components/ThemeToggle.tsx` doesn't save the setting anywhere.
+* **Application created without a semester:** if an applicant somehow has no application and saves one, the fallback in `app/api/applications/me/route.ts` creates it without a semester, so it gets the schema default `SPRING 2026` and won't show in the exec viewer. This is rare, because one is now created at sign-up, but the fallback should use the current semester.
+* **Exec viewer:** could look the same as the applicant's view, with comments on the right and the resume on the left.
+* **Hardcoded SVGs:** a lot of the line art in the portal is still hand-written `<svg>` code. Replace it with icons from `lucide-react`, which is already installed.
+* **Applicant event attendance:** rush event attendance on applications is still added by exec. Members already check in with a code. A QR code that holds that code would make check-in easier for both.
 
-### Future Bug Fixes
+## Cleanup Needed
 
-* __Multiple Applications:__ For Fall 2026, there needs to be an effort to "tag" every application from Spring 2026 as "S26" string or something, and then for Fall 2026 as "F26" and etc., just so the system should differentiate and that old applications don't appear in the Exec Viewer. But, there does need to be a process to keep all existing applications (for the feature below).
+The file structure needs work before it gets any worse:
 
-* __Having Existing Users Accessing New Application:__ Users who applied for Spring 2026 admission but were denied (and are still eligible) need to have a way to apply again (say, a button on the top right of the portal that says "Create New Application" or something)
+* **Dead duplicate pages:** `app/portal/exec/applicants/` and `app/portal/applicant/` appear to be old copies that nothing links to (the applicant viewer even redirects to `/applicant/applications`, which isn't a real route). Confirm they're unused, then delete them.
+* **Exec viewer is outside the portal:** the exec application viewer that is actually used lives at `app/exec/applications/[id]`, outside `/portal`, so the portal's route protection in `proxy.ts` doesn't cover it. The data is still protected because its API routes check permissions, but it should move under `app/portal`.
+* **Two hooks folders:** hooks are split between `hooks/` and `client/hooks/`, and both `hooks/use-mobile.ts` and `hooks/use-mobile.tsx` exist. Pick one folder.
+* **Leftover files:** `_to_delete/`, `data.sql` and `update_prisma_checksum.sql` in the repo root, `data/members.ts` (no longer needed now that `/members` uses accounts) and the old casino-theme images (`public/Images/cards.png` and `chips.png`).
+* **API code:** a lot of the API code was AI-generated near the end of the first sprint and is repetitive. There are also overlapping helper files, like `lib/applications.ts` next to `lib/applications/` and `lib/events.ts` next to `lib/events/`.
 
-* __Max 2 Applications:__ The Constitution states that rushees may only rush KTP at most twice. So, if their profile has two submitted applications already associated with it, it should prevent them from creating another one.
+## Potential Features for the Next Sprint
 
-* __Automatically Creating Applications on Account Creation:__ This was a big issue for Pitch Night, giving endorsements, etc., if a user had only created their account during Info Night (but had not saved an application draft yet), then there was no way to write comments to their application since it didn't exist.
+* **Automated Emails:** send a pre-written email whenever an application's status changes (for example, Under Review → Interview: "Hi [Name], congrats, you got an interview!"), ideally with a branded HTML header. This might cost money depending on the email provider.
 
-* __Correct Profile Feature Database Writing:__ When an applicant inputed their Grad Year or Major or etc, it would reflect on their app object but not on their user object in Neon. This is an issue because we should only be pulling from the user object once they receive bids.
+* **Employer Login / Resume Bank:** let employers enter a code and see every brother's resume (every account already has a resume PDF). There is an `employers` table in the schema, but nothing uses it yet.
 
-* __Updated Exec Viewer:__ Right now it looks a little clunky, with profile pictures for comments not showing, the resume viewer a little difficult to work with, etc. The next version should honestly look the same as on the applicant's side, except on the right there is the comment section and on the left you can see the resume. Also, having the resume popup when you double click on it could be amazing (but I'm not sure if the package we install for that allows for it). 
+* **Alumni Features:** the `ALUMNI` account type exists, but alumni get nothing special. Ideas: an alumni database instead of a spreadsheet, letting alumni update their contact info, and invitations to Alumni Weekend.
 
-* __Voting System:__ Most likely needs significant fixes or a big rework depending on how voting works for next semester (all-member voting or not). Also, cutoffs could be implemented, and there could be some way to see the final list of people who received bids/got waitlisted, etc.
+* **Event RSVP:** the calendar exists, but there's no way to RSVP. Could take the burden off GroupMe/Discord.
 
-* __Status Updates:__ Right now, when status is changed, it is available for the applicant to see (even at 2 AM). It could be a good idea to "delay" it being seen on the applicant's side until the status update email goes out in the morning.
+* **Paying Dues:** a link for brothers and pledges to pay dues through Stripe or a similar service, maybe with an email reminder if they haven't paid. (The `/donate` page is for outside donations, not dues.)
 
-* __Linking Profiles to /app/(site)/members Page:__ Right now, all brothers/execs are hardcoded into the /members page. Ideally, to prevent us having to update the website every semester, we can just pull all this info (name, year, major, headshot, likedin) from all the brother's accounts, so that the /members page can automatically generate.
+* **Expanding /clients (Our Work):** with more projects every semester, the page could have sub-pages per project or semester, show symposiums, and show upcoming clients during rush.
 
-* __Ambiguity Between Applicant, Pledge, and Brother Status:__ In modify-roster, there isn't a way to set someone as a pledge, and even if there was it would hide their application. In the future it could be worth adding features for a pledge user.
+* **Landing Page Design:** the public pages look good, but we can go much further: 3D or animated elements, more photos. The more impressive the site looks, the better.
 
-* __SVGs to Lucidie Files:__ Most of the line art (especially on the portal menu) was vibecoded through hard-coded SVGs. It could be really worth it finding actual assets online to use these for instead of hardcoded nonsense that no human could modify and might become outdated quickly.
-
-### Future Refactoring Efforts
-
-* __Fixing Spagetti Backend APIs:__ Towards the end of production, we were mostly using AI tools to create the API connections that we needed, which created a ton of redundant code that needs cleaning up.
-
-* __Headers, Footers:__ There's at least two headers and two footer components in the filesystem (one for each not being used) that need to be deleted
-
-* __File Management:__ There is a ton of files in the repository that need to be deleted or better sorted into files. There are components not in /components, assets not in /public, and the portal itself is very all over the place (it should be all under /app/portal)
-
-### Potential Features to Implement on Next Sprint
-
-* __QR Code Attendance:__ Instead of manually adding applicant's attendance, they could scan a generated QR code and it be added to their application (the "Automatically Creating Applications" bug fix needs to happen in order to do this)
-
-* __Automated Emails:__ We thought about this during the W25 Sprint but didn't have time - essentially sending out an automated email every time application status changes (for example, if we change someone's status from Under Review to Interview, it would send a pre-written message out by the Vice President saying, Hi [Name], Congrats you got an interview", etc. This feature might cost money to implement. The other thing it that it would be really cool having a Company HTML Header on the emails we send out (think the emails you get when you've invited to interview for an internship that have images, graphics up top).
-
-* __Pledge, Active Points System Tracker:__ Could be neat to have this so that pledges, actives can see how many points they have. You would need to create another page on the Executive Board's end allowing them to add points and events.
-
-* __Alumni Database, Status:__ This could be where the alumni database is stored instead of a generic Excel file! And it could allow you to click on an alumni's email and draft a message. The other aspect of this is, what happens to someone's portal if they become an alumni? We currently have an "Alumni" status, but have nothing associated with it at the moment. Maybe a way for them to update their contacts? Maybe invitations to RSVP to Alumni Weekends? Who knows.
-
-* __Different Types of Logins/Resume Bank:__ Ideally, we want some sort of "Login for Employers" feature on the auth/login where, once they enter in a code, they can see the resumes of every brother in the chapter (we already have a resume pdf associated with every user account).
-
-* __Making Frontend Design For Landing Page Look Distinct:__ Right now they look pretty good, but honestly we can go really wild on design. Maybe have a team of people do a design rework for the landing page, /rush, etc. 3D elements, animated elements (like the title on /members), etc. The sky's the limit, and the more impressive the site looks, the better. There will also be a lot more photos of us to work with for this.
-
-* __Expanding /clients (our-work) page:__ By then we'll have 7 projects to display, so the page needs to be expanded. Maybe there can be sub-pages for every project or semester of work? How are all the symposiums shown? How will upcoming clients for the current rush cycle be displayed? This page can for sure be taken to the next level, and it's going to be a really interesting challenge to see how.
-
-* __Calendar of Events, RSVP:__ Could be worth doing this for Pledges, Brothers. Takes the burden off GroupMe/Discord. And hopefully there's some way to add these events to your personal Google/Apple calendar once you RSVP.
-
-* __Link via Stripe to Pay Dues:__ Another option for brothers/pledges to click on that would route them to Stripe or Bankingcrowded. Maybe there's some notification system implemented where, if the portal sees that you haven't clicked on the link, it'll send you an email saying to pay dues?
-
-* __Misc - Look at KTP Indiana Portal:__ They have a lot of random features, some of which we might need, but it's worth checking them out and seeing what they're doing. 
+* **Look at the KTP Indiana Portal:** they have a lot of features, some of which we might want.
 
   * Website: [Indiana Website Documentation](https://www.ktpiu.com/docs) and go to "Website Technology Stack"
   * Repo: [Indiana Website + Portal GitHub](https://github.com/Aadvait-Hirde/KTP-Indiana/)
 
+## Spring 2026 Feedback Survey (Summary)
+
+After Beta Class Spring 2026 Recruitment (70 accounts created), we surveyed applicants who accepted bids and current Actives. The portal was generally rated easy to use and visually appealing. Most of the complaints have since been fixed. These are still open and are listed in the bugs section above: losing application text (no autosave), dark mode resetting on refresh, and the voting page needing reloads.
 
 Good luck!
-
-
-
