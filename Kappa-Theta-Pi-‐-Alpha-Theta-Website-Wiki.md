@@ -38,7 +38,13 @@ npm run dev
 npm run lint
 ```
 
-There is no automated test suite yet. You'll need a `.env` with `DATABASE_URL`, `NEXT_PUBLIC_NEON_AUTH_URL`, `NEXT_NEON_AUTH_URL`, `BLOB_READ_WRITE_TOKEN`, `VOTE_SALT`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_ENABLE_PUBLIC_SIGN_UP`. Ask the Director of Technical Development or Infrastructure Chair for the values. Never commit them.
+There is no automated test suite yet. You'll need a `.env` file. Ask the Director of Technical Development or Infrastructure Chair for the values, and never commit them.
+
+* **Required:** `DATABASE_URL` (use your own Neon branch, never production) and `NEON_AUTH_BASE_URL`.
+* **Optional:**
+  * `NEXT_PUBLIC_ENABLE_PUBLIC_SIGN_UP=1` opens the sign-up page. It must be `1`, not `true`.
+  * `BLOB_READ_WRITE_TOKEN` is only needed to test headshot and resume uploads. Get it from the Vercel dashboard (the project's Storage tab, then the Blob store), or run `vercel env pull` after `vercel link`. Both need access to the Vercel team. It's safer to create a separate Blob store for development so test uploads don't mix with real headshots and resumes.
+  * `VOTE_SALT` is set in production. It isn't needed locally.
 
 ## Every Recruitment Cycle Checklist
 
